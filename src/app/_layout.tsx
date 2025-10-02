@@ -1,5 +1,7 @@
+// app/_layout.tsx
+
 import React, { useEffect } from "react";
-import { Stack, useRouter, usePathname } from "expo-router";
+import { Slot, useRouter, usePathname } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useFonts,
@@ -10,10 +12,9 @@ import {
 } from "@expo-google-fonts/inter";
 import { Loading } from "@/components/loading";
 import { useAuthStore } from "@/stores/helpers/auth-store";
-import { useColorScheme, View } from "react-native"; 
-import { Header } from "@/components/header"; 
+import { useColorScheme, View } from "react-native";
+import { Header } from "@/components/header";
 
-// Rotas públicas (não precisam de login)
 const PUBLIC_ROUTES = ["/login"];
 
 export default function Layout() {
@@ -34,7 +35,6 @@ export default function Layout() {
 
     const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
 
-    // 🔒 Redireciona para login se não autenticado
     if (!isAuthenticated && !isPublicRoute) {
       router.replace("/login");
     }
@@ -46,41 +46,19 @@ export default function Layout() {
 
   return (
     <SafeAreaView
-      className={theme === "dark" ? "bg-gray-900 flex-1" : "bg-white flex-1"}
+      style={{ flex: 1, backgroundColor: theme === "dark" ? "#111" : "#fff" }}
     >
-      <Stack>
-        {/* Tela principal */}
-        <Stack.Screen
-          name="index"
-          options={{
-            title: "",
-            header: () => (
-              <View className="bg-slate-900">
-                <Header title="Produtos" />
-              </View>
-            ),
-            headerShown: true,
-            headerTransparent: true,
-          }}
-        />
+      <View
+        style={{
+          backgroundColor: "#1e293b",
+          paddingVertical: 16,
+          paddingHorizontal: 12,
+        }}
+      >
+        <Header title="Produtos" />
+      </View>
 
-        {/* Tela de detalhes */}
-        <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
-
-        {/* Tela do carrinho */}
-        <Stack.Screen name="cart" options={{ headerShown: false }} />
-
-      
-
-        {/* Tela de checkout (nova) */}
-        <Stack.Screen name="checkout" options={{ headerShown: false }} />
-
-        {/* Tela de histórico de pedidos (nova) */}
-        <Stack.Screen name="pedidos" options={{ headerShown: false }} />
-
-        {/* Tela de login */}
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-      </Stack>
+      <Slot />
     </SafeAreaView>
   );
 }
